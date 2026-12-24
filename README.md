@@ -1,23 +1,19 @@
-# wazuh-siem-home-lab.
-Building and troubleshooting a Wazuh SIEM environment using Ubuntu Server
-
 # Wazuh SIEM Home Lab
+
+Building and documenting a Wazuh SIEM home lab on Ubuntu Server, from initial virtual machine setup through a completed installation.
 
 ## Project Overview
 
-This project documents the deployment and configuration of a Wazuh Security Information and Event Management (SIEM) home lab using Ubuntu Server.
-
-The objective is to build a working security monitoring environment, understand SIEM architecture, troubleshoot installation issues, and gain hands-on experience with Linux administration and cybersecurity tools.
+This project documents the deployment of a Wazuh Security Information and Event Management (SIEM) home lab using Ubuntu Server. It focuses on virtual machine resource allocation, Linux administration, installation troubleshooting, and documenting the lessons learned throughout the deployment.
 
 ## Project Objectives
 
 - Deploy an Ubuntu Server virtual machine.
-- Configure remote SSH access through Windows PowerShell.
-- Install and configure Wazuh.
+- Establish remote SSH access from Windows PowerShell.
 - Deploy the Wazuh Manager, Indexer, and Dashboard.
-- Troubleshoot Linux services and installation errors.
+- Document resource limitations and installation errors.
 - Access and explore the Wazuh web dashboard.
-- Document the installation process and lessons learned.
+- Begin monitoring security events.
 
 ## Environment
 
@@ -28,106 +24,101 @@ The objective is to build a working security monitoring environment, understand 
 | Remote Access | OpenSSH |
 | Administration | Windows PowerShell |
 | SIEM Platform | Wazuh |
-| Wazuh Version | 4.14.11 (Manager package) |
+| Latest installer version | 5.0.0 |
+| VM RAM shown during troubleshooting | 6.5 GB |
+| VM processors shown | 8 |
+| Virtual disk shown | 50 GB |
+| Network mode shown | NAT |
 
 ## Phase 1: Ubuntu VM Setup
 
 Created an Ubuntu Server virtual machine to host the Wazuh SIEM environment.
 
-During initial configuration, insufficient virtual disk space was allocated.
+The initial configuration had limited resources, particularly storage capacity.
 
-Initial resource observations:
+### Initial resource observations
 
 - RAM: 3.8 GiB
-- Virtual Disk: 9.8 GB
-- Available Disk Space: 4.3 GB
+- Virtual disk: 9.8 GB
+- Available disk space: 4.3 GB
 - Swap: 0 GB
 
 The original storage allocation was insufficient for the intended all-in-one Wazuh deployment.
 
-**Lesson Learned:** Plan virtual machine resources before installing security monitoring platforms. Storage requirements should account for the operating system, Wazuh components, indexed security events, and future log growth.
+**Lesson learned:** Plan for the operating system, SIEM components, indexed security events, and future log growth before allocating VM resources.
 
 ## Phase 2: SSH Configuration
 
 Established a remote SSH connection from Windows PowerShell to the Ubuntu virtual machine.
 
-SSH was used to administer Ubuntu remotely instead of interacting directly with the VM console.
-
-Connection format:
-
-```bash
-ssh username@VM-IP-ADDRESS
-```
-
-Successfully accessed the Ubuntu terminal and began configuring the Wazuh environment.
+SSH allowed me to administer the Ubuntu server remotely instead of working directly from the VM console.
 
 ## Phase 3: Storage Expansion
 
-Identified insufficient storage as a limitation during the initial Wazuh setup.
+Identified insufficient storage as a limitation during the initial Wazuh setup and expanded the virtual machine's storage allocation.
 
-Expanded the virtual machine's storage allocation.
+The later VM settings showed a 50 GB virtual disk. The exact usable filesystem capacity inside Ubuntu has not yet been documented.
 
-The exact hypervisor settings and Ubuntu partition/filesystem expansion commands will be documented separately once verified.
-
-**Lesson Learned:** Expanding a virtual disk in virtualization software and expanding the partition/filesystem inside Ubuntu are separate operations. Both must be verified.
+**Lesson learned:** Virtual disk capacity and usable filesystem capacity are separate measurements. Increasing the virtual disk size does not necessarily mean the operating system can use all the additional space.
 
 ## Phase 4: Initial Wazuh Installation
 
-Downloaded and executed the Wazuh installation script.
+The initial installation resulted in an incomplete deployment.
 
-Initial installation resulted in the Wazuh Manager being installed and running.
+| Component | Initial observation |
+|---|---|
+| Wazuh Manager | Running |
+| Wazuh Indexer | Not installed |
+| Wazuh Dashboard | Not installed |
 
-Package verification:
+The initial Manager package version was 4.14.11-1.
 
-```bash
-dpkg -l | grep wazuh
-```
+I also investigated missing dashboard credentials. At that point, the installation was incomplete and the expected credentials archive was not found.
 
-Installed package observed:
+## Phase 5: Resource Allocation Troubleshooting
 
-```text
-wazuh-manager 4.14.11-1
-```
+Revisited the VM configuration after encountering installation problems.
 
-## Phase 5: Troubleshooting
+The VM settings later showed:
 
-Investigated missing Wazuh dashboard login credentials.
+- RAM: 6.5 GB
+- Processors: 8
+- Virtual disk: 50 GB
+- Network adapter: NAT
 
-Searched the Ubuntu filesystem for the installation credentials archive:
+During the Wazuh 5.0.0 installation, the installer reported that the host did not meet its recommended minimum of 8 GB of RAM and 4 CPU cores for the components on the host.
 
-```bash
-sudo find / -name "wazuh-install-files.tar" 2>/dev/null
-```
+The installer continued despite the warning.
 
-The archive was not found.
+The final RAM allocation and the memory recognized by Ubuntu still need to be documented.
 
-Checked Wazuh services:
+**Lesson learned:** Allocating more storage alone does not resolve a RAM warning. CPU, memory, and storage requirements must be considered independently.
 
-```bash
-sudo systemctl status wazuh-indexer wazuh-manager wazuh-dashboard --no-pager
-```
+## Phase 6: Completed Installation
 
-Observed results:
+The subsequent Wazuh 5.0.0 installation reached the installer's completion summary.
 
-- Wazuh Manager: Running
-- Wazuh Indexer: Not installed
-- Wazuh Dashboard: Not installed
+The summary reported:
 
-This identified an incomplete all-in-one deployment.
+- Installation finished.
+- A web interface address was provided.
+- An administrator account was generated.
+- Credential storage locations were reported.
 
-## Current Project Status
+The installer provided a dashboard endpoint on HTTPS port 443. Administrator credentials and private connection details are intentionally excluded from this repository.
 
-The Wazuh Manager is installed and running. The Indexer and Dashboard still need to be deployed.
+### Verification status
 
-Next objectives:
-
-1. Verify expanded disk capacity and available RAM.
-2. Verify the Ubuntu partition and filesystem recognize the expanded storage.
-3. Determine the appropriate installation path for the existing Manager installation.
-4. Deploy the remaining Wazuh components.
-5. Retrieve the generated administrator credentials.
-6. Access the Wazuh Dashboard.
-7. Begin monitoring security events.
+| Milestone | Status |
+|---|---|
+| Ubuntu VM deployed | Completed |
+| Remote SSH access | Completed |
+| Virtual disk expanded | Completed |
+| Initial installation troubleshooting | Completed |
+| Wazuh 5.0.0 installer completion | Reported successful |
+| Final RAM allocation documented | Pending |
+| Dashboard login confirmed | Pending documentation |
+| Security event monitoring demonstrated | Pending |
 
 ## Skills Demonstrated
 
@@ -136,14 +127,13 @@ Next objectives:
 - SSH configuration
 - Windows PowerShell
 - Virtual machine administration
+- Resource allocation
 - Disk space troubleshooting
-- Linux service management
 - SIEM deployment
-- Wazuh security monitoring
 - Technical documentation
 
 ## Project Status
 
-**In Progress**
+**Installation completed according to the installer; post-installation verification remains in progress.**
 
-This repository documents the deployment process, troubleshooting steps, configuration changes, and lessons learned while building a Wazuh SIEM home lab.
+This repository documents the deployment process, resource limitations, installation history, and lessons learned throughout the Wazuh SIEM home lab.
