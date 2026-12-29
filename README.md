@@ -85,6 +85,7 @@ The VM settings later showed:
 - Processors: 8
 - Virtual disk: 50 GB
 - Network adapter: NAT
+<img width="305" height="360" alt="image" src="https://github.com/user-attachments/assets/f139e81e-94c1-41d8-a1a3-da906482b29e" />
 
 During the Wazuh 5.0.0 installation, the installer reported that the host did not meet its recommended minimum of 8 GB of RAM and 4 CPU cores for the components on the host.
 
